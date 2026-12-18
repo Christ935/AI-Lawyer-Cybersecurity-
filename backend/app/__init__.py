@@ -1,0 +1,1 @@
+"""LexLeb backend application package."""

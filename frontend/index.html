@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0D10"><title>LexLeb — The Chamber</title>
+<meta name="description" content="A conversational Lebanese criminal law research assistant grounded in legislation and court summaries.">
+<script>/* Decide before first paint whether the one-time entrance plays, so the chamber never flashes first. */
+(function(){try{var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r&&!localStorage.getItem('lexleb-entrance-seen-v1'))document.documentElement.classList.add('entrance-pending')}catch(e){}})();</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 48'%3E%3Crect width='60' height='48' rx='6' fill='%230B0D10'/%3E%3Cg fill='none' stroke='%23C8A24A' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M30 8v32M21 42h18M10 13h40M10 13l-5 12M10 13l5 12M50 13l-5 12M50 13l5 12'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="style.css"><script src="chamber.js" defer></script><script src="app.js" defer></script></head>
+<body>
+
+<!-- Decorative courtroom: wall, moonlit window, light beam with dust, candle glow. Purely visual. -->
+<div class="chamber-scene" aria-hidden="true">
+  <div class="wall"></div>
+  <div class="window"><div class="moon"></div><div class="panes"></div></div>
+  <div class="beam"><canvas id="dust"></canvas></div>
+  <div class="wainscot"></div>
+  <div class="candle candle-l"></div><div class="candle candle-r"></div>
+  <div class="vignette"></div>
+</div>
+
+<div class="site">
+  <header class="header">
+    <a class="brand" href="/" aria-label="LexLeb home">
+      <svg class="brand-mark" viewBox="0 0 60 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M30 8v34M21 44h18M8 12h44M8 12l-6 14M8 12l6 14M52 12l-6 14M52 12l6 14"/><path d="M1 26h14a7 4 0 0 1-14 0zM45 26h14a7 4 0 0 1-14 0z"/></g></svg>
+      <span class="brand-name">LexLeb</span><small>The Chamber · Course edition</small></a>
+    <div class="header-right"><button class="button-brass" id="workspace-open">Case files</button><span class="connection" id="connection"><i></i> Starting</span><button class="button-brass" id="new-chat" title="Start a fresh conversation">New conversation</button></div>
+  </header>
+
+  <main class="main">
+    <section class="chat-pane" aria-label="Conversation with counsel">
+      <div class="intro" id="intro">
+        <div class="intro-kicker">LexLeb · Lebanese legal research counsel</div>
+        <h1 class="session-title"><span class="title-base">The Chamber is in session.</span><span class="glint" aria-hidden="true"><span class="glint-text">The Chamber is in session.</span></span></h1>
+        <p>Give your testimony in English or Arabic. Counsel researches Lebanese legal articles, historical court summaries and your uploaded synthetic case documents. Do not enter private or real client data.</p>
+        <div class="docket" id="suggestions">
+          <button class="docket-card" data-prompt="Someone is accused of theft, but nobody witnessed it. What evidence would matter?"><span class="docket-no">Case No. 01</span><span class="docket-title">Theft &amp; evidence</span><span class="docket-sub">No witnesses. What evidence would matter?</span></button>
+          <button class="docket-card" data-prompt="My client allegedly used a forged document without knowing it was false. What should we look at first?"><span class="docket-no">Case No. 02</span><span class="docket-title">Forged documents</span><span class="docket-sub">Used a forgery unknowingly. Where to begin?</span></button>
+          <button class="docket-card" data-prompt="Can we discuss a criminal case step by step? Please ask me what happened first."><span class="docket-no">Case No. 03</span><span class="docket-title">Walk me through a case</span><span class="docket-sub">Step by step, starting with what happened.</span></button>
+        </div>
+      </div>
+
+      <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Proceedings"></div>
+
+      <div class="typing" id="typing" hidden>
+        <svg class="scales" viewBox="0 0 60 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M30 9v33M21 44h18"/><circle cx="30" cy="8" r="2" fill="currentColor"/>
+          <g class="beam-g"><path d="M8 12h44"/>
+            <g class="pan pan-l"><path d="M8 12l-6 14M8 12l6 14"/><path d="M1 26h14a7 4 0 0 1-14 0z" fill="currentColor" fill-opacity=".25"/></g>
+            <g class="pan pan-r"><path d="M52 12l-6 14M52 12l6 14"/><path d="M45 26h14a7 4 0 0 1-14 0z" fill="currentColor" fill-opacity=".25"/></g>
+          </g></g></svg>
+        <span id="typing-text">Counsel is reviewing the case file…</span>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="composer" id="composer">
+          <label class="sr-only" for="message-input">Address the court</label>
+          <textarea id="message-input" rows="2" maxlength="5000" placeholder="Address the court…" enterkeyhint="send" dir="auto"></textarea>
+          <div class="composer-footer">
+            <div class="composer-tools"><button class="tool-btn" id="mic-button" aria-label="Speak your message" title="Speak your message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><span id="mic-hint">Type or speak · English or Arabic</span></div>
+            <button class="gavel-btn" id="send" title="Send message" aria-label="Send message"><svg viewBox="0 0 32 32" aria-hidden="true">
+              <ellipse class="impact" cx="9" cy="25" rx="7" ry="2.2"/><rect class="block" x="2" y="25.5" width="14" height="4" rx="1"/>
+              <g class="gavel-g"><path class="handle" d="M14 13 27 26"/><g transform="rotate(-45 12 11)"><rect x="5.5" y="7.5" width="13" height="7" rx="2"/><rect x="4" y="6.8" width="2.6" height="8.4" rx="1"/><rect x="17.4" y="6.8" width="2.6" height="8.4" rx="1"/></g></g>
+            </svg></button>
+          </div>
+        </div>
+        <div class="safety-note">AI legal guidance for research · Verify urgent advice with a Lebanese lawyer · <button class="link-btn" id="replay-entrance" type="button">Replay entrance</button></div>
+      </div>
+    </section>
+
+    <aside class="counsel-pane" aria-label="Counsel portrait and voice settings">
+      <div class="counsel-content">
+        <div class="portrait-top"><span class="portrait-tag"><span class="live-indicator"></span> Counsel presiding</span><button id="stop-audio" class="stop-button" hidden>■ Stop</button><button class="bench-toggle" id="bench-toggle" aria-expanded="false" aria-controls="audio-settings">Voice</button></div>
+        <div class="gilded-frame">
+          <div id="avatar-scene" class="avatar-scene"><img class="lawyer-photo" src="assets/lexleb-counsel.webp" alt="Portrait of the fictional virtual legal counsel" decoding="async" loading="eager"/><div class="portrait-vignette"></div></div>
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        </div>
+        <div class="advisor-meta"><span class="plaque">Counsel</span><h2>LexLeb</h2><p id="avatar-status">Ready when you are</p></div>
+        <div class="waveform" id="waveform" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="audio-settings" id="audio-settings">
+          <div class="audio-head"><span>Voice</span><label class="toggle-label"><input type="checkbox" id="auto-voice" checked><span class="switch"></span> Speak answers</label></div>
+          <div class="setting"><label for="voice-engine">Voice quality</label><select id="voice-engine"><option value="browser">Browser voice · instant</option><option value="natural">Natural AI voice · local setup</option></select></div>
+          <div class="setting"><label for="voice-variant">Voice</label><select id="voice-variant"><option value="">Loading voices…</option></select></div>
+          <details class="advanced"><summary>Microphone &amp; research settings <span aria-hidden="true">⌄</span></summary><div class="setting"><label for="web-research">Online legal research</label><select id="web-research" title="Search online only when enabled on the server. Gemini and grounding charges may apply."><option value="auto">Automatic · when needed</option><option value="off">Local dataset only · cheapest</option><option value="always">Research every question</option></select></div><small>Online research is disabled by default in the lab. If enabled, Gemini may request one grounded research call per answer.</small><div class="setting"><label for="input-lang">Speak in</label><select id="input-lang"><option value="en-US">English</option><option value="ar-LB">Arabic</option></select></div><div class="setting"><label for="mic-engine">Speech recognition</label><select id="mic-engine"><option value="browser">Browser recognition</option><option value="local">Local Whisper (optional)</option></select></div><small id="voice-note">Browser voices depend on Windows and your browser. Select Natural voice after installing the optional free local model.</small></details>
+        </div>
+        <div class="knowledge-note"><span class="plaque-title">The Record</span><p><span id="law-count">151</span> legal articles · <span id="ruling-count">1,607</span> historical court summaries</p></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="source-modal" hidden role="dialog" aria-modal="true" aria-labelledby="source-title"><div class="modal-overlay" data-close="true"></div>
+  <div class="modal-card case-file">
+    <div class="file-tab">Case file</div>
+    <div class="modal-head"><div><span id="source-kind">Original source</span><h3 id="source-title">Document</h3></div><button id="close-source" aria-label="Close source">×</button></div>
+    <div class="source-meta" id="source-meta"></div>
+    <pre id="source-text" dir="auto"></pre>
+    <div class="modal-bottom"><a id="source-url" target="_blank" rel="noopener noreferrer" hidden>Open legal database ↗</a><span>Check effective dates and official versions before relying on this material.</span></div>
+    <div class="file-stamp" id="source-stamp" aria-hidden="true">On the record</div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<!-- One-time entrance. Shown only when <html> has .entrance-pending (see the head script). -->
+<div class="entrance" id="entrance" role="dialog" aria-modal="true" aria-label="Entrance to the Chamber">
+  <div class="door door-l"><span class="door-panel top"></span><span class="door-panel bottom"></span><span class="handle"></span></div>
+  <div class="door door-r"><span class="door-panel top"></span><span class="door-panel bottom"></span><span class="handle"></span></div>
+  <div class="entrance-center"><div class="entrance-plaque">LexLeb<small>The Chamber</small></div><button class="enter-btn" id="enter-chamber" type="button">Enter the Chamber</button></div>
+  <svg class="entrance-gavel" viewBox="0 0 32 32" aria-hidden="true"><rect class="block" x="2" y="25.5" width="14" height="4" rx="1"/><g class="gavel-g"><path class="handle" d="M14 13 27 26"/><g transform="rotate(-45 12 11)"><rect x="5.5" y="7.5" width="13" height="7" rx="2"/><rect x="4" y="6.8" width="2.6" height="8.4" rx="1"/><rect x="17.4" y="6.8" width="2.6" height="8.4" rx="1"/></g></g></svg>
+  <div class="all-rise">All rise</div>
+  <button class="skip-btn" id="skip-entrance" type="button">Skip</button>
+</div>
+
+<dialog id="auth-dialog" class="lab-dialog"><h2>Enter your chambers</h2><p>Cybersecurity course edition · synthetic case files only.</p><form id="auth-form"><label>Email<input id="auth-email" type="email" required autocomplete="username"></label><label>Password<input id="auth-password" type="password" minlength="8" maxlength="128" required autocomplete="current-password"></label><div class="lab-actions"><button class="button-brass" type="submit">Sign in</button><button class="button-brass" type="button" id="register-account">Register</button></div><p id="auth-error" role="status"></p></form></dialog>
+<dialog id="workspace" class="lab-dialog"><div class="lab-actions"><h2>Case files</h2><button class="button-brass" id="workspace-close">Close</button></div><p id="account-label"></p><div class="lab-actions"><button class="button-brass" id="logout">Sign out</button><button class="button-brass" id="workspace-new">New case</button></div><h3>Saved conversations</h3><div id="conversation-list" class="lab-list"></div><h3>Document library</h3><form id="upload-form"><label>Fictional PDF, TXT or MD<input id="document-file" type="file" accept=".pdf,.txt,.md" required></label><label id="shared-label" hidden><input id="document-shared" type="checkbox"> Publish to shared library</label><button class="button-brass" type="submit">Upload and index</button></form><div id="document-list" class="lab-list"></div><pre id="document-preview" hidden></pre><p id="workspace-status" role="status"></p></dialog>
+</body></html>

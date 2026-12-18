@@ -1,0 +1,3 @@
+# Original legal corpus included
+
+This complete edition already contains the restored original corpus and all matching code changes. No patch or manual folder replacement is required. A fresh installation can use the default database at `instance/lexleb.sqlite3`; do not reuse an older synthetic-corpus database with overlapping citation IDs. Keep any previous database and original LexLeb repository separate. Review the legal records for private information and obtain course approval before sending excerpts to Gemini. See README.md for setup and verify `/api/health` reports 151 mawad and 1607 ahkam records.

@@ -1,0 +1,13 @@
+# Change inventory
+
+The input archive contained 69 entries: FastAPI backend, vanilla JS courtroom frontend, two JSON corpora and their Excel originals, optional voice, evaluation and prior documentation/screenshots. The original retrieval was a fixed pre-generation query (word and character TF-IDF, optional multilingual dense embeddings, cross-index article boost); chat used a provider-specific online search, browser session memory, citation check and full JSON responses. No database, account login, upload library or application-side tool loop existed.
+
+- Retained `retrieval.py` (original Lebanese corpus scope labels restored), `voice_natural.py`, original HTML/CSS/JS visual layout, animations, portrait and speech flows. The existing search/source/investigate/benchmark endpoints remain, with adjusted authentication and original retrieval benchmark.
+- Replaced provider-specific code in `analysis.py` and `chat.py` with reusable prompts, helpers and citation validation; new `agent.py` uses official Gemini SDK, native function calling, iterative retrieval, evidence analysis, citation verification and optional grounded research. Configuration is environment-driven.
+- Added `store.py`, `routes.py`, `seed.py`, `smoke_gemini.py`, persistent conversations and action traces, account registration/login/logout, role-aware document sharing, PDF/TXT/MD ingestion, vector storage, document management and normal operational logs.
+- Updated frontend to use server conversation IDs rather than browser session transcripts, add account and case-file dialogs, display tool traces and document exhibits, and show real token usage rather than legacy model cost estimates. Kept visual identity, voice options and existing source viewer.
+- Restored original Lebanese legal JSON corpus and workbooks byte-for-byte. Synthetic users and case documents remain separate. Historical screenshots, old provider-specific docs and obsolete provider mocks are not included. Original archive was not modified. The corpus is not certified current or comprehensive.
+- Retained old retrieval regression cases where applicable, adapted fixture counts, added normal API and simulated agent workflow tests. Port 8001, separate instance DB, no original project merge.
+- Design decisions: local SQLite/SQLite-vec rather than external service; deterministic lexical vector default and optional original multilingual embedding model; online research off by default; no new frontend framework; two roles, admin only controls shared publication; no live token streaming because source did not support it.
+
+No vulnerabilities were intentionally added, no security assessment was run, and no findings or remediation claims are made.
